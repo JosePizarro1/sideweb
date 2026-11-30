@@ -29,6 +29,7 @@ const chapters = [
   { title: 'Mi ARMY favorita', line: 'Me encanta cómo se te ilumina la cara cuando hablas de Yoongi. Hoy quería regalarte otro motivo para sonreír.' },
   { title: 'Un poquito de magia', line: 'Hay algo esperando por ti. Lo elegí para que tengas más de un día de sorpresas.' },
   { title: 'De parte de tu', accent: 'love', line: 'Isabel, me encanta verte sonreír cuando hablas de Yoongi. Espero que cada partecita de esto te haga feliz.' },
+  { title: 'Hoy y siempre', line: 'Esta canción es para ti y todo esto es para ti, hoy y siempre. Espero que lo disfrutes.' },
 ];
 ---
 <!doctype html>
@@ -54,6 +55,21 @@ const chapters = [
         <span class="tap-audio" aria-hidden="true">♫</span>
         <span class="tap-credit">Hecho con <span aria-label="amor">♥</span> por <strong>J. P.</strong></span>
       </button>
+      <section class="ticket-scene scene" aria-label="Boleto de BTS World Tour ARIRANG" hidden>
+        <div class="ticket-poster">
+          <div class="ticket">
+            <div class="ticket-art" aria-hidden="true">
+              <img class="ticket-paper" src="/isabel/arirang-entrada.webp" alt="" width="366" height="1000" decoding="async" />
+              <img class="ticket-stub" src="/isabel/arirang-entrada.webp" alt="" width="366" height="1000" decoding="async" />
+            </div>
+            <div class="ticket-scraps confetti" aria-hidden="true"></div>
+            <button class="ticket-scratch" type="button" aria-label="Desprender el talón de la entrada" aria-describedby="ticket-hint">
+              <canvas class="ticket-foil" width="640" height="56" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <p id="ticket-hint">Rasca la línea brillante de lado a lado</p>
+        </div>
+      </section>
       <section class="cover scene" aria-labelledby="cover-title" inert>
         <div class="cover-title">
           <span class="cover-heart" aria-hidden="true"><span class="pixel-heart"></span></span>
@@ -69,7 +85,10 @@ const chapters = [
             </span>
           </h1>
         </div>
-        <button type="button" class="start-button" id="start"><span aria-hidden="true"></span> Press Start</button>
+        <button type="button" class="start-button" id="start">
+          <span class="start-label">Continuar</span>
+          <span class="start-arrow" aria-hidden="true"></span>
+        </button>
       </section>
 
       <section class="story scene" aria-labelledby="story-title" hidden>
@@ -111,11 +130,14 @@ const chapters = [
             <span class="song-artist" aria-hidden="true">BTS</span>
           </h2>
           <div class="final-lyrics" id="final-lyrics" role="group" aria-label="Best of Me de BTS" tabindex="-1">
-            <div class="mascot lyric-mascot" id="lyric-mascot" aria-hidden="true">
-              <div class="mascot-frames">
-                <img src="/isabel/shooky.webp" alt="" />
-                <img class="mascot-blink" src="/isabel/shooky-blink.webp" alt="" />
-              </div>
+            <div class="lyric-mascot-wrap">
+              <button type="button" class="mascot lyric-mascot" id="lyric-mascot" aria-label="Tocar a Shooky">
+                <span class="mascot-frames" aria-hidden="true">
+                  <img src="/isabel/shooky.webp" alt="" />
+                  <img class="mascot-blink" src="/isabel/shooky-blink.webp" alt="" />
+                </span>
+              </button>
+              <span class="shooky-message" id="shooky-message" role="status" hidden>Te quiero, mi ARMY favorita 💜</span>
             </div>
             <p class="final-track"><span aria-hidden="true">♫</span> Best of Me <span aria-hidden="true">·</span> BTS</p>
             <div class="lyric-lines">
@@ -129,6 +151,12 @@ const chapters = [
 
       <div class="intro-burst" aria-hidden="true"></div>
       <div class="fireworks" aria-hidden="true"></div>
+      <div class="screen-control" id="screen-controls" hidden>
+        <button class="sound-trigger screen-trigger" id="screen-trigger" type="button" aria-label="Pantalla completa" aria-pressed="false">
+          <span aria-hidden="true">⛶</span>
+        </button>
+        <p id="screen-status" role="status"></p>
+      </div>
       <div class="sound" id="sound-controls" hidden>
         <button aria-label="Controles de música" aria-expanded="false" aria-controls="sound-menu" class="sound-trigger" id="sound-trigger" type="button">
           <span class="sound-note" aria-hidden="true">♫</span>
@@ -152,7 +180,16 @@ const chapters = [
       const chapters = JSON.parse(gift.dataset.chapters ?? '[]');
       const lyrics = JSON.parse(gift.dataset.lyrics ?? '{}') as Record<string, { time: number; text: string }[]>;
       const gate = document.querySelector('#tap-gate');
-      const cover = document.querySelector('.cover');
+      const ticketScene = document.querySelector<HTMLElement>('.ticket-scene')!;
+      const ticket = ticketScene.querySelector<HTMLElement>('.ticket')!;
+      const ticketScratch = ticket.querySelector<HTMLButtonElement>('.ticket-scratch')!;
+      const foil = ticket.querySelector<HTMLCanvasElement>('.ticket-foil')!;
+      const foilContext = foil.getContext('2d');
+      const scratchSections = new Set<number>();
+      const sectionCount = 32;
+      const ticketScraps = ticket.querySelector('.ticket-scraps');
+      const cover = document.querySelector<HTMLElement>('.cover')!;
+      const coverTitle = document.querySelector<HTMLElement>('#cover-title')!;
       const story = document.querySelector('.story');
       const finale = document.querySelector<HTMLElement>('.finale');
       const finaleTitle = document.querySelector<HTMLElement>('#finale-title');
@@ -165,10 +202,16 @@ const chapters = [
       const typedMessage = document.querySelector('#typed-message');
       const mascot = document.querySelector('#mascot');
       const lyricMascot = document.querySelector('#lyric-mascot');
+      const shookyMessage = document.querySelector<HTMLElement>('#shooky-message');
       const dialogue = document.querySelector('.dialogue');
       const fireworks = document.querySelector('.fireworks');
       const dots = [...document.querySelectorAll('.progress i')];
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const screenControls = document.querySelector<HTMLElement>('#screen-controls');
+      const screenTrigger = document.querySelector<HTMLButtonElement>('#screen-trigger');
+      const screenStatus = document.querySelector<HTMLElement>('#screen-status');
+      const standalone = matchMedia('(display-mode: standalone)').matches;
+      const iPhone = /iPhone|iPod/.test(navigator.userAgent);
       const soundControls = document.querySelector('#sound-controls');
       const soundTrigger = document.querySelector('#sound-trigger');
       const soundNote = document.querySelector('.sound-note');
@@ -200,6 +243,78 @@ const chapters = [
       let fireworkIndex = 0;
       let lyricFireworkCount = 0;
       let revealLyrics = false;
+      let shookyMessageTimer;
+      let wakeLock: WakeLockSentinel | undefined;
+      let requestingWakeLock = false;
+      let scratchGesture: { pointerId: number; lastSection?: number } | undefined;
+      let karaoke: {
+        line: { time: number; text: string };
+        end: number;
+        words: { element: HTMLElement; start: number; length: number }[];
+      } | undefined;
+
+      function renderKaraoke(element: HTMLElement, lines: typeof originalLyrics.lines, index: number) {
+        const line = lines[index];
+        element.textContent = '';
+        karaoke = undefined;
+        if (!line?.text) return;
+
+        let length = 0;
+        const words = [];
+        for (const part of line.text.split(/(\s+)/)) {
+          if (!part || /^\s+$/.test(part)) {
+            element.append(part);
+            continue;
+          }
+          const word = document.createElement('span');
+          const size = Array.from(part).length;
+          word.className = 'karaoke-word';
+          word.textContent = part;
+          element.append(word);
+          words.push({ element: word, start: length, length: size });
+          length += size;
+        }
+        karaoke = { line, end: lines[index + 1]?.time ?? Math.min(audio.duration || Infinity, line.time + 4), words };
+      }
+
+      function updateKaraoke() {
+        if (!karaoke || finale.dataset.feature !== 'lyrics') return;
+
+        const { line, end, words } = karaoke;
+        const progress = Math.min(1, Math.max(0, (audio.currentTime - line.time) / Math.max(.15, end - line.time)));
+        const lastWord = words.at(-1);
+        if (!lastWord) return;
+        const position = progress * (lastWord.start + lastWord.length);
+
+        for (const { element, start, length } of words) {
+          const fraction = Math.min(1, Math.max(0, (position - start) / length));
+          const fill = Math.round(fraction * 100) + '%';
+          if (element.style.getPropertyValue('--sung') === fill) continue;
+          element.style.setProperty('--sung', fill);
+          element.style.setProperty('--word-lift', (-4 * Math.sin(Math.PI * fraction)).toFixed(2) + 'px');
+        }
+      }
+
+      async function keepScreenAwake() {
+        if (gift.dataset.stage === 'gate' || document.hidden || wakeLock || requestingWakeLock || !navigator.wakeLock) return;
+        requestingWakeLock = true;
+        try {
+          const lock = await navigator.wakeLock.request('screen');
+          if (lock.released) return;
+          wakeLock = lock;
+          lock.addEventListener('release', () => { wakeLock = undefined; }, { once: true });
+        } catch {
+          // Some browser or device settings can decline the request.
+        } finally {
+          requestingWakeLock = false;
+        }
+      }
+
+      function showFullscreenFallback() {
+        screenStatus.textContent = iPhone
+          ? 'En Safari, usa Compartir, luego Añadir a pantalla de inicio y Abrir como app web.'
+          : 'Este navegador no permite abrir la sorpresa en pantalla completa.';
+      }
 
       function findTranslation(text: string) {
         if (!translations.has(text)) translations.set(text, translateLyric(text).catch(() => ''));
@@ -230,8 +345,16 @@ const chapters = [
         for (const { lines, element } of lyricTracks) {
           if (!lines.length) continue;
           element.hidden = false;
-          const text = lines.findLast((line) => line.time <= audio.currentTime)?.text ?? '';
-          if (element.textContent === text) continue;
+          const index = lines.findLastIndex((line) => line.time <= audio.currentTime);
+          const line = lines[index];
+          const text = line?.text ?? '';
+          const mainLine = originalLyrics.lines.length ? originalLyrics.element : spanishLyrics.element;
+          if (element === mainLine) {
+            if (karaoke?.line === line && element.textContent === text) continue;
+            renderKaraoke(element, lines, index);
+            continue;
+          }
+          if (element.textContent === text && !element.firstElementChild) continue;
           element.textContent = text;
           if (!text || reduceMotion.matches) continue;
           element.getAnimations().forEach((animation) => animation.cancel());
@@ -251,7 +374,10 @@ const chapters = [
             if (document.activeElement === finalSongTitle) finalLyrics.focus({ preventScroll: true });
           }, 2500);
         }
-        if (finale.dataset.feature === 'lyrics') updateTranslation();
+        if (finale.dataset.feature === 'lyrics') {
+          updateKaraoke();
+          updateTranslation();
+        }
       }
 
       function prepareCatalogLyrics() {
@@ -338,6 +464,7 @@ const chapters = [
       }
 
       function followBeat(time) {
+        updateKaraoke();
         analyser.getByteFrequencyData(samples);
         const bass = (samples[1] + samples[2] + samples[3] + samples[4]) / 4;
         beatFloor = beatFloor * .88 + bass * .12;
@@ -462,10 +589,95 @@ const chapters = [
       gate.addEventListener('click', () => {
         playMusic();
         gate.hidden = true;
-        cover.inert = false;
-        gift.dataset.stage = 'cover';
+        cover.hidden = true;
+        ticketScene.hidden = false;
+        gift.dataset.stage = 'ticket';
         soundControls.hidden = false;
-        document.querySelector('#cover-title').focus({ preventScroll: true });
+        screenControls.hidden = standalone;
+        keepScreenAwake();
+        paintTicketFoil();
+        ticketScratch.focus({ preventScroll: true });
+      });
+
+      function tearTicket() {
+        if (ticket.dataset.torn || ticketScene.hidden) return;
+        ticket.dataset.torn = 'true';
+        navigator.vibrate?.(25);
+        const revealCover = () => {
+          ticketScene.hidden = true;
+          cover.hidden = false;
+          cover.inert = false;
+          gift.dataset.stage = 'cover';
+          coverTitle.focus({ preventScroll: true });
+        };
+        if (reduceMotion.matches) {
+          revealCover();
+          return;
+        }
+        addParticles(ticketScraps, { colors: ['#fff2dd', '#ffbcba', '#fb6573'], count: 18, minRadius: 34, spread: 95 });
+        setTimeout(revealCover, 730);
+      }
+
+      function paintTicketFoil() {
+        if (!foilContext) return;
+        const gradient = foilContext.createLinearGradient(0, 0, foil.width / 3, foil.height);
+        gradient.addColorStop(0, '#c08748');
+        gradient.addColorStop(.28, '#ffeea7');
+        gradient.addColorStop(.5, '#fff9e5');
+        gradient.addColorStop(.68, '#edbd65');
+        gradient.addColorStop(1, '#fff1bb');
+        foilContext.fillStyle = gradient;
+        foilContext.fillRect(0, 0, foil.width, foil.height);
+
+        foilContext.fillStyle = '#fffdf150';
+        for (let x = 3; x < foil.width; x += 13) {
+          const y = (x * 17) % (foil.height - 6) + 2;
+          foilContext.fillRect(x, y, 2, 2);
+        }
+      }
+
+      function scratchTicket(event: PointerEvent) {
+        if (scratchGesture?.pointerId !== event.pointerId || ticket.dataset.torn) return;
+        const bounds = ticketScratch.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          scratchGesture.lastSection = undefined;
+          return;
+        }
+        const position = (event.clientX - bounds.left) / bounds.width;
+        const section = Math.min(sectionCount - 1, Math.max(0, Math.floor(position * sectionCount)));
+        const previousSection = scratchGesture.lastSection ?? section;
+        const first = Math.max(0, Math.min(section, previousSection) - 1);
+        const last = Math.min(sectionCount - 1, Math.max(section, previousSection) + 1);
+        const sectionWidth = foil.width / sectionCount;
+
+        for (let index = first; index <= last; index++) scratchSections.add(index);
+        foilContext?.clearRect(first * sectionWidth, 0, (last - first + 1) * sectionWidth, foil.height);
+        scratchGesture.lastSection = section;
+
+        if (scratchSections.size === sectionCount) tearTicket();
+      }
+
+      function endTicketScratch(event: PointerEvent) {
+        if (scratchGesture?.pointerId !== event.pointerId) return;
+        scratchGesture = undefined;
+        if (ticketScratch.hasPointerCapture(event.pointerId)) ticketScratch.releasePointerCapture(event.pointerId);
+      }
+
+      ticketScratch.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.button !== 0 || ticket.dataset.torn) return;
+        scratchGesture = { pointerId: event.pointerId };
+        ticketScratch.setPointerCapture(event.pointerId);
+        scratchTicket(event);
+      });
+      ticketScratch.addEventListener('pointermove', scratchTicket);
+      ticketScratch.addEventListener('pointerup', (event) => {
+        scratchTicket(event);
+        endTicketScratch(event);
+      });
+      ticketScratch.addEventListener('pointercancel', endTicketScratch);
+      ticketScratch.addEventListener('lostpointercapture', endTicketScratch);
+      ticketScratch.addEventListener('click', (event) => {
+        if (event.detail === 0) tearTicket();
       });
 
       start.addEventListener('click', () => {
@@ -505,6 +717,45 @@ const chapters = [
       });
 
       updateVolume();
+      screenTrigger.addEventListener('click', async () => {
+        keepScreenAwake();
+        if (screenStatus.textContent) {
+          screenStatus.textContent = '';
+          return;
+        }
+        if (!document.fullscreenEnabled) {
+          showFullscreenFallback();
+          return;
+        }
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch {
+          showFullscreenFallback();
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        screenTrigger.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+        keepScreenAwake();
+      });
+      gift.addEventListener('click', (event) => {
+        if (event instanceof PointerEvent && event.pointerType === 'touch' &&
+            event.target instanceof Element && event.target.closest('button')) {
+          navigator.vibrate?.(15);
+        }
+      });
+      lyricMascot.addEventListener('click', () => {
+        shookyMessage.hidden = false;
+        clearTimeout(shookyMessageTimer);
+        shookyMessageTimer = setTimeout(() => { shookyMessage.hidden = true; }, 3400);
+        if (reduceMotion.matches) return;
+        lyricMascot.querySelector('.mascot-frames').animate([
+          { transform: 'translateY(0) scale(1)' },
+          { transform: 'translateY(-17px) rotate(-10deg) scale(1.12)' },
+          { transform: 'translateY(0) scale(1)' },
+        ], { duration: 450, easing: 'ease-out' });
+        launchFirework(true);
+      });
       audio.addEventListener('timeupdate', updateLyrics);
       volume.addEventListener('input', updateVolume);
       function syncMotion() {
@@ -518,6 +769,9 @@ const chapters = [
       }
       reduceMotion.addEventListener('change', syncMotion);
       document.addEventListener('visibilitychange', syncMotion);
+      document.addEventListener('visibilitychange', keepScreenAwake);
+      window.addEventListener('pageshow', keepScreenAwake);
+      window.addEventListener('pagehide', () => { wakeLock?.release().catch(() => {}); });
       audio.addEventListener('playing', () => {
         setMusicPlaying(true);
         soundStatus.textContent = '';
@@ -544,6 +798,7 @@ const chapters = [
       soundTrigger.addEventListener('click', () => showSoundMenu(soundMenu.hidden));
       document.addEventListener('click', (event) => {
         if (!soundMenu.hidden && !soundControls.contains(event.target)) showSoundMenu(false);
+        if (!screenControls.contains(event.target)) screenStatus.textContent = '';
       });
       document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || soundMenu.hidden) return;
