@@ -2,6 +2,7 @@
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/700.css';
+import { IconHandFinger, IconSparkles } from '@tabler/icons-astro';
 import '../../styles/surprise-bts-isabel.css';
 import { parseLyrics } from '../../scripts/surprise-lyrics';
 
@@ -28,7 +29,7 @@ const chapters = [
   { title: 'Una cosita antes…', line: 'Todo lo que acabas de ver lo hice pensando en ti y con muchísimo amor.' },
   { title: 'Mi ARMY favorita', line: 'Me encanta cómo se te ilumina la cara cuando hablas de Yoongi. Hoy quería regalarte otro motivo para sonreír.' },
   { title: 'Un poquito de magia', line: 'Hay algo esperando por ti. Lo elegí para que tengas más de un día de sorpresas.' },
-  { title: 'De parte de tu', accent: 'love', line: 'Isabel, me encanta verte sonreír cuando hablas de Yoongi. Espero que cada partecita de esto te haga feliz.' },
+  { title: 'De parte de tu', accent: 'love', line: 'Te protegeré, te cuidaré y haré que veas cómo te veo a través de mis ojos.' },
   { title: 'Hoy y siempre', line: 'Esta canción es para ti y todo esto es para ti, hoy y siempre. Espero que lo disfrutes.' },
 ];
 ---
@@ -53,7 +54,7 @@ const chapters = [
         <span class="pixel-heart" aria-hidden="true"></span>
         <span class="tap-label">Toca la pantalla</span>
         <span class="tap-audio" aria-hidden="true">♫</span>
-        <span class="tap-credit">Hecho con <span aria-label="amor">♥</span> por <strong>J. P.</strong></span>
+        <span class="tap-credit">Hecho con <span aria-label="amor">♥</span> por <strong>José Pizarro</strong></span>
       </button>
       <section class="ticket-scene scene" aria-label="Boleto de BTS World Tour ARIRANG" hidden>
         <div class="ticket-poster">
@@ -65,6 +66,7 @@ const chapters = [
             <div class="ticket-scraps confetti" aria-hidden="true"></div>
             <button class="ticket-scratch" type="button" aria-label="Desprender el talón de la entrada" aria-describedby="ticket-hint">
               <canvas class="ticket-foil" width="640" height="56" aria-hidden="true"></canvas>
+              <span class="ticket-hand" aria-hidden="true"><IconHandFinger size={30} stroke={1.65} /></span>
             </button>
           </div>
           <p id="ticket-hint">Rasca la línea brillante de lado a lado</p>
@@ -107,7 +109,10 @@ const chapters = [
               {chapters.map(() => <i></i>)}
             </div>
           </div>
-          <h2 id="story-title" tabindex="-1">{chapters[0].title}</h2>
+          <div class="dialogue-heading">
+            <h2 id="story-title" tabindex="-1">{chapters[0].title}</h2>
+            <span class="chapter-sparkles" aria-hidden="true" hidden><IconSparkles size={27} stroke={1.65} /></span>
+          </div>
           <div class="message">
             <p class="sr-only" id="accessible-message" aria-live="polite" aria-atomic="true"></p>
             <p id="typed-message" aria-hidden="true"></p>
@@ -151,12 +156,6 @@ const chapters = [
 
       <div class="intro-burst" aria-hidden="true"></div>
       <div class="fireworks" aria-hidden="true"></div>
-      <div class="screen-control" id="screen-controls" hidden>
-        <button class="sound-trigger screen-trigger" id="screen-trigger" type="button" aria-label="Pantalla completa" aria-pressed="false">
-          <span aria-hidden="true">⛶</span>
-        </button>
-        <p id="screen-status" role="status"></p>
-      </div>
       <div class="sound" id="sound-controls" hidden>
         <button aria-label="Controles de música" aria-expanded="false" aria-controls="sound-menu" class="sound-trigger" id="sound-trigger" type="button">
           <span class="sound-note" aria-hidden="true">♫</span>
@@ -198,6 +197,7 @@ const chapters = [
       const start = document.querySelector('#start');
       const next = document.querySelector('#next');
       const storyTitle = document.querySelector('#story-title');
+      const chapterSparkles = document.querySelector<HTMLElement>('.chapter-sparkles')!;
       const accessibleMessage = document.querySelector('#accessible-message');
       const typedMessage = document.querySelector('#typed-message');
       const mascot = document.querySelector('#mascot');
@@ -207,11 +207,6 @@ const chapters = [
       const fireworks = document.querySelector('.fireworks');
       const dots = [...document.querySelectorAll('.progress i')];
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-      const screenControls = document.querySelector<HTMLElement>('#screen-controls');
-      const screenTrigger = document.querySelector<HTMLButtonElement>('#screen-trigger');
-      const screenStatus = document.querySelector<HTMLElement>('#screen-status');
-      const standalone = matchMedia('(display-mode: standalone)').matches;
-      const iPhone = /iPhone|iPod/.test(navigator.userAgent);
       const soundControls = document.querySelector('#sound-controls');
       const soundTrigger = document.querySelector('#sound-trigger');
       const soundNote = document.querySelector('.sound-note');
@@ -308,12 +303,6 @@ const chapters = [
         } finally {
           requestingWakeLock = false;
         }
-      }
-
-      function showFullscreenFallback() {
-        screenStatus.textContent = iPhone
-          ? 'En Safari, usa Compartir, luego Añadir a pantalla de inicio y Abrir como app web.'
-          : 'Este navegador no permite abrir la sorpresa en pantalla completa.';
       }
 
       function findTranslation(text: string) {
@@ -499,7 +488,9 @@ const chapters = [
         }
         accessibleMessage.textContent = line;
         dots.forEach((dot, index) => dot.classList.toggle('filled', index <= chapter));
-        next.textContent = chapter === chapters.length - 1 ? 'Ver mi sorpresa' : 'Siguiente';
+        const lastChapter = chapter === chapters.length - 1;
+        chapterSparkles.hidden = !lastChapter;
+        next.textContent = lastChapter ? 'Ver mi sorpresa' : 'Siguiente';
         storyTitle.focus({ preventScroll: true });
 
         if (reduceMotion.matches) {
@@ -593,7 +584,6 @@ const chapters = [
         ticketScene.hidden = false;
         gift.dataset.stage = 'ticket';
         soundControls.hidden = false;
-        screenControls.hidden = standalone;
         keepScreenAwake();
         paintTicketFoil();
         ticketScratch.focus({ preventScroll: true });
@@ -654,7 +644,7 @@ const chapters = [
         foilContext?.clearRect(first * sectionWidth, 0, (last - first + 1) * sectionWidth, foil.height);
         scratchGesture.lastSection = section;
 
-        if (scratchSections.size === sectionCount) tearTicket();
+        if (scratchSections.size > sectionCount / 2) tearTicket();
       }
 
       function endTicketScratch(event: PointerEvent) {
@@ -665,6 +655,7 @@ const chapters = [
 
       ticketScratch.addEventListener('pointerdown', (event) => {
         if (!event.isPrimary || event.button !== 0 || ticket.dataset.torn) return;
+        ticket.dataset.scratched = 'true';
         scratchGesture = { pointerId: event.pointerId };
         ticketScratch.setPointerCapture(event.pointerId);
         scratchTicket(event);
@@ -717,27 +708,6 @@ const chapters = [
       });
 
       updateVolume();
-      screenTrigger.addEventListener('click', async () => {
-        keepScreenAwake();
-        if (screenStatus.textContent) {
-          screenStatus.textContent = '';
-          return;
-        }
-        if (!document.fullscreenEnabled) {
-          showFullscreenFallback();
-          return;
-        }
-        try {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else await document.documentElement.requestFullscreen();
-        } catch {
-          showFullscreenFallback();
-        }
-      });
-      document.addEventListener('fullscreenchange', () => {
-        screenTrigger.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
-        keepScreenAwake();
-      });
       gift.addEventListener('click', (event) => {
         if (event instanceof PointerEvent && event.pointerType === 'touch' &&
             event.target instanceof Element && event.target.closest('button')) {

@@ -131,7 +131,8 @@ h1:focus, h2:focus { outline: none; }
 }
 #ticket-hint {
   margin: 18px 0 0;
-  font: 600 .8rem/1.25 Inter, sans-serif;
+  color: #fff6ff;
+  font: 700 .94rem/1.3 Inter, sans-serif;
 }
 .ticket-scratch {
   position: absolute;
@@ -152,12 +153,30 @@ h1:focus, h2:focus { outline: none; }
 .ticket-scratch:focus-visible { outline-color: #fff0bc; outline-offset: 0; }
 .ticket-foil {
   width: 100%;
-  height: 12px;
+  height: 15px;
   border-radius: 2px;
-  filter: drop-shadow(0 0 5px #ffcf69);
+  filter: drop-shadow(0 0 2px #7e471a) drop-shadow(0 0 8px #ffd469);
   animation: ticket-shimmer 1.9s ease-in-out infinite;
   pointer-events: none;
 }
+.ticket-hand {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 9px);
+  left: 19%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #f6d8ffbd;
+  border-radius: 50%;
+  background: #351855f2;
+  color: #fff4ff;
+  box-shadow: 0 3px 12px #170c30a8;
+  pointer-events: none;
+  animation: ticket-swipe 2.4s ease-in-out infinite;
+}
+.ticket[data-scratched] .ticket-hand { display: none; }
 .ticket[data-torn] .ticket-scratch { visibility: hidden; }
 .ticket[data-torn] .ticket-paper { animation: ticket-paper-out 660ms ease-in both; }
 .ticket[data-torn] .ticket-stub { animation: ticket-stub-out 650ms ease-in both; }
@@ -167,8 +186,13 @@ h1:focus, h2:focus { outline: none; }
 }
 .ticket-scraps.confetti i { width: 5px; height: 8px; animation-duration: 630ms; }
 @keyframes ticket-shimmer {
-  0%, 100% { filter: brightness(.94) drop-shadow(0 0 3px #fec760aa); }
-  50% { filter: brightness(1.19) drop-shadow(0 0 7px #fff0bc); }
+  0%, 100% { filter: brightness(1.04) drop-shadow(0 0 2px #7e471a) drop-shadow(0 0 8px #ffd469); }
+  50% { filter: brightness(1.3) drop-shadow(0 0 2px #7e471a) drop-shadow(0 0 13px #fff0a6); }
+}
+@keyframes ticket-swipe {
+  0%, 15%, 89%, 100% { opacity: .95; transform: translateX(0); }
+  62%, 72% { opacity: 1; transform: translateX(2.7rem); }
+  80% { opacity: 0; transform: translateX(2.7rem); }
 }
 @keyframes ticket-scene-out { 0%, 51% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ticket-paper-out {
@@ -377,6 +401,15 @@ h1 em { color: #f4abff; font-weight: 400; }
   font: 700 clamp(1.2rem, 5.6vw, 1.65rem)/1.2 "JetBrains Mono", monospace;
   letter-spacing: -.055em;
 }
+.dialogue-heading { display: flex; align-items: baseline; gap: 12px; }
+.chapter-sparkles {
+  display: inline-flex;
+  align-self: center;
+  margin-top: 4px;
+  color: #ffe6a7;
+  filter: drop-shadow(0 0 6px #e7abffb3);
+  animation: twinkle 1.8s ease-in-out infinite alternate;
+}
 .message { min-height: 6.25em; }
 .message p { margin-bottom: 16px; color: #f2dcfb; font-size: 1rem; line-height: 1.53; }
 .dialogue .primary { width: 100%; min-height: 54px; }
@@ -582,28 +615,6 @@ h1 em { color: #f4abff; font-weight: 400; }
   font-size: 1.125rem;
 }
 .sound-trigger[aria-expanded="true"] { background: #472659; }
-.screen-control {
-  position: absolute;
-  z-index: 3;
-  top: var(--top);
-  left: var(--gutter);
-}
-.screen-trigger { font-size: 1.38rem; }
-.screen-trigger[aria-pressed="true"] { background: #472659; }
-.screen-control p {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: min(230px, calc(100vw - 2 * var(--gutter)));
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid #edb7ff64;
-  border-radius: 12px;
-  background: #231335f7;
-  font-size: .875rem;
-  line-height: 1.4;
-}
-.screen-control p:empty { display: none; }
 .sound-note { display: block; }
 .sound-menu {
   display: grid;
