@@ -1,0 +1,25 @@
+{
+  "markers": [
+    {
+      "event": "bell-box",
+      "ms": 2145
+    },
+    {
+      "event": "mounted",
+      "ms": 7428
+    }
+  ],
+  "final": {
+    "x": 735.3722222222217,
+    "vx": 0,
+    "y": 349.5,
+    "mounted": true,
+    "llama": 351.9555555555554,
+    "state": "mounted",
+    "items": [],
+    "used": true,
+    "deaths": 0
+  },
+  "errors": [],
+  "duration": 16
+}

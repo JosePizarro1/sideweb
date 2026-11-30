@@ -1,0 +1,555 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '../../styles/surprise-bts-isabel.css';
+import { parseLyrics } from '../../scripts/surprise-lyrics';
+
+const lyricFiles = import.meta.glob<string>('/src/lyrics/surprise-bts-isabel-*.lrc', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const lyrics = {
+  es: parseLyrics(lyricFiles['/src/lyrics/surprise-bts-isabel-es.lrc']),
+  ko: parseLyrics(lyricFiles['/src/lyrics/surprise-bts-isabel-ko.lrc']),
+};
+
+const dedication = 'Isabel, esto es para ti';
+const titleLead = 'Para mi ';
+const titleAccent = 'ARMY';
+const titleEnd = 'favorita';
+const coverLetters = (word: string, offset = 0) => Array.from(word, (letter, index) => ({
+  letter: letter === ' ' ? '\u00a0' : letter,
+  index: index + offset,
+}));
+
+const chapters = [
+  { title: 'Una cosita antes…', line: 'Todo lo que acabas de ver lo hice pensando en ti y con muchísimo amor.' },
+  { title: 'Mi ARMY favorita', line: 'Me encanta cómo se te ilumina la cara cuando hablas de Yoongi. Hoy quería regalarte otro motivo para sonreír.' },
+  { title: 'Un poquito de magia', line: 'Hay algo esperando por ti. Lo elegí para que tengas más de un día de sorpresas.' },
+  { title: 'De parte de tu', accent: 'love', line: 'Isabel, me encanta verte sonreír cuando hablas de Yoongi. Espero que cada partecita de esto te haga feliz.' },
+];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10091e" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Una pequeña sorpresa para ti." />
+    <title>Para ti ♡</title>
+  </head>
+  <body>
+    <main class="gift" data-stage="gate" data-chapters={JSON.stringify(chapters)} data-lyrics={JSON.stringify(lyrics)}>
+      <img class="backdrop" src="/isabel/concierto.webp" alt="" fetchpriority="high" />
+      <div class="shade" aria-hidden="true"></div>
+      <div class="sparks" aria-hidden="true">
+        <span>✦</span><span>✧</span><span>✦</span><span>✦</span><span>✧</span>
+      </div>
+      <button class="tap-gate" id="tap-gate" type="button" aria-label="Toca la pantalla">
+        <span class="pixel-heart" aria-hidden="true"></span>
+        <span class="tap-label">Toca la pantalla</span>
+        <span class="tap-audio" aria-hidden="true">♫</span>
+        <span class="tap-credit">Hecho con <span aria-label="amor">♥</span> por <strong>J. P.</strong></span>
+      </button>
+      <section class="cover scene" aria-labelledby="cover-title" inert>
+        <div class="cover-title">
+          <span class="cover-heart" aria-hidden="true"><span class="pixel-heart"></span></span>
+          <p class="eyebrow">
+            <span class="sr-only">{dedication}</span>
+            <span aria-hidden="true">{coverLetters(dedication).map(({ letter, index }) => <span class="cover-letter" style={`--letter: ${index}`}>{letter}</span>)}</span>
+          </p>
+          <h1 id="cover-title" tabindex="-1">
+            <span class="sr-only">{titleLead + titleAccent + ' ' + titleEnd + '.'}</span>
+            <span class="cover-print" aria-hidden="true">
+              <span class="cover-line">{coverLetters(titleLead).map(({ letter, index }) => <span class="cover-letter" style={`--letter: ${index}`}><span>{letter}</span></span>)}<em>{coverLetters(titleAccent, titleLead.length).map(({ letter, index }) => <span class="cover-letter" style={`--letter: ${index}`}><span>{letter}</span></span>)}</em></span>
+              <span class="cover-line">{coverLetters(titleEnd, titleLead.length + titleAccent.length).map(({ letter, index }) => <span class="cover-letter" style={`--letter: ${index}`}><span>{letter}</span></span>)}<span class="cover-letter cover-period" style={`--letter: ${titleLead.length + titleAccent.length + titleEnd.length}`}><span>.</span></span></span>
+            </span>
+          </h1>
+        </div>
+        <button type="button" class="start-button" id="start"><span aria-hidden="true"></span> Press Start</button>
+      </section>
+
+      <section class="story scene" aria-labelledby="story-title" hidden>
+        <div class="story-art">
+          <div class="mascot" id="mascot">
+            <div class="mascot-frames">
+              <img src="/isabel/shooky.webp" alt="Shooky abraza un corazón morado" />
+              <img class="mascot-blink" src="/isabel/shooky-blink.webp" alt="" />
+            </div>
+          </div>
+        </div>
+        <div class="dialogue">
+          <div class="dialogue-top">
+            <span class="eyebrow">Shooky</span>
+            <div class="progress" aria-hidden="true">
+              {chapters.map(() => <i></i>)}
+            </div>
+          </div>
+          <h2 id="story-title" tabindex="-1">{chapters[0].title}</h2>
+          <div class="message">
+            <p class="sr-only" id="accessible-message" aria-live="polite" aria-atomic="true"></p>
+            <p id="typed-message" aria-hidden="true"></p>
+          </div>
+          <button type="button" class="primary" id="next">Siguiente</button>
+        </div>
+      </section>
+
+      <section class="finale scene" aria-label="Tu regalo" hidden>
+        <div class="finale-content">
+          <div class="final-message">
+            <div class="final-heart" aria-hidden="true"><span class="pixel-heart"></span></div>
+            <h2 id="finale-title" tabindex="-1">Ya puedes abrir<br />tu regalo<span>.</span></h2>
+            <p>Puedes dejar el celular a un lado.<br />Disfruta tu sorpresa, amor.</p>
+            <p class="signoff">Borahae <span aria-hidden="true">♥</span></p>
+          </div>
+          <h2 id="final-song-title" class="song-title" tabindex="-1">
+            <span class="sr-only">Best of Me de BTS</span>
+            <em aria-hidden="true">{coverLetters('BEST OF ME').map(({ letter, index }) => <span style={`--letter: ${index}`}>{letter}</span>)}</em>
+            <span class="song-artist" aria-hidden="true">BTS</span>
+          </h2>
+          <div class="final-lyrics" id="final-lyrics" role="group" aria-label="Best of Me de BTS" tabindex="-1">
+            <div class="mascot lyric-mascot" id="lyric-mascot" aria-hidden="true">
+              <div class="mascot-frames">
+                <img src="/isabel/shooky.webp" alt="" />
+                <img class="mascot-blink" src="/isabel/shooky-blink.webp" alt="" />
+              </div>
+            </div>
+            <p class="final-track"><span aria-hidden="true">♫</span> Best of Me <span aria-hidden="true">·</span> BTS</p>
+            <div class="lyric-lines">
+              <p class="lyric-line" id="lyrics-ko" lang="ko" hidden></p>
+              <p class="lyric-line" id="lyrics-es" lang="es" hidden></p>
+            </div>
+          </div>
+        </div>
+        <div class="confetti" aria-hidden="true"></div>
+      </section>
+
+      <div class="intro-burst" aria-hidden="true"></div>
+      <div class="fireworks" aria-hidden="true"></div>
+      <div class="sound" id="sound-controls" hidden>
+        <button aria-label="Controles de música" aria-expanded="false" aria-controls="sound-menu" class="sound-trigger" id="sound-trigger" type="button">
+          <span class="sound-note" aria-hidden="true">♫</span>
+        </button>
+        <div class="sound-menu" id="sound-menu" hidden>
+          <label for="volume">Volumen</label>
+          <input type="range" id="volume" min="0" max="100" value="85" />
+          <button aria-label="Reproducir Best of Me" class="music-toggle" id="music-toggle" type="button">
+            <span class="music-icon" aria-hidden="true"></span>
+            <span id="music-action" aria-hidden="true">Reproducir</span>
+          </button>
+        </div>
+        <p id="sound-status" role="status"></p>
+      </div>
+      <audio id="soundtrack" src="/isabel/best-of-me.mp3" preload="metadata" loop></audio>
+    </main>
+    <script>
+      import { loadCatalogLyrics, translateLyric } from '../../scripts/surprise-lyrics';
+
+      const gift = document.querySelector('.gift') as HTMLElement;
+      const chapters = JSON.parse(gift.dataset.chapters ?? '[]');
+      const lyrics = JSON.parse(gift.dataset.lyrics ?? '{}') as Record<string, { time: number; text: string }[]>;
+      const gate = document.querySelector('#tap-gate');
+      const cover = document.querySelector('.cover');
+      const story = document.querySelector('.story');
+      const finale = document.querySelector<HTMLElement>('.finale');
+      const finaleTitle = document.querySelector<HTMLElement>('#finale-title');
+      const finalSongTitle = document.querySelector<HTMLElement>('#final-song-title');
+      const finalLyrics = document.querySelector<HTMLElement>('#final-lyrics');
+      const start = document.querySelector('#start');
+      const next = document.querySelector('#next');
+      const storyTitle = document.querySelector('#story-title');
+      const accessibleMessage = document.querySelector('#accessible-message');
+      const typedMessage = document.querySelector('#typed-message');
+      const mascot = document.querySelector('#mascot');
+      const lyricMascot = document.querySelector('#lyric-mascot');
+      const dialogue = document.querySelector('.dialogue');
+      const fireworks = document.querySelector('.fireworks');
+      const dots = [...document.querySelectorAll('.progress i')];
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const soundControls = document.querySelector('#sound-controls');
+      const soundTrigger = document.querySelector('#sound-trigger');
+      const soundNote = document.querySelector('.sound-note');
+      const soundMenu = document.querySelector('#sound-menu');
+      const music = document.querySelector('#music-toggle');
+      const musicAction = document.querySelector('#music-action');
+      const audio = document.querySelector('#soundtrack');
+      const lyricTracks = (['es', 'ko'] as const).map((language) => ({
+        language,
+        lines: lyrics[language] ?? [],
+        element: document.querySelector('#lyrics-' + language) as HTMLElement,
+      }));
+      const [spanishLyrics, originalLyrics] = lyricTracks;
+      const translations = new Map<string, Promise<string>>();
+      let currentTranslationLine = '';
+      const volume = document.querySelector('#volume');
+      const soundStatus = document.querySelector('#sound-status');
+      let chapter = 0;
+      let typingTimer;
+      let audioContext;
+      let gain;
+      let analyser;
+      let samples;
+      let beatFrame;
+      let beatFloor = 0;
+      let lastBeat = 0;
+      let userPaused = false;
+      let fireworksTimer;
+      let fireworkIndex = 0;
+      let lyricFireworkCount = 0;
+      let revealLyrics = false;
+
+      function findTranslation(text: string) {
+        if (!translations.has(text)) translations.set(text, translateLyric(text).catch(() => ''));
+        return translations.get(text);
+      }
+
+      function updateTranslation() {
+        if (spanishLyrics.lines.length || originalLyrics.element.lang === 'ko-Latn') return;
+        const text = originalLyrics.element.textContent ?? '';
+        if (text === currentTranslationLine) return;
+        currentTranslationLine = text;
+        spanishLyrics.element.hidden = true;
+        spanishLyrics.element.textContent = '';
+        if (!text) return;
+
+        findTranslation(text)?.then((translation) => {
+          if (currentTranslationLine !== text || !translation) return;
+          spanishLyrics.element.textContent = translation;
+          spanishLyrics.element.hidden = false;
+        });
+        const nextLine = originalLyrics.lines.find((line) => line.time > audio.currentTime && line.text);
+        if (nextLine && nextLine.time - audio.currentTime < 6) findTranslation(nextLine.text);
+      }
+
+      function updateLyrics() {
+        if (finale.hidden) return;
+
+        for (const { lines, element } of lyricTracks) {
+          if (!lines.length) continue;
+          element.hidden = false;
+          const text = lines.findLast((line) => line.time <= audio.currentTime)?.text ?? '';
+          if (element.textContent === text) continue;
+          element.textContent = text;
+          if (!text || reduceMotion.matches) continue;
+          element.getAnimations().forEach((animation) => animation.cancel());
+          element.animate([
+            { opacity: 0, transform: 'translateY(13px) scale(.97)', filter: 'blur(4px)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
+          ], { duration: 430, easing: 'ease-out' });
+        }
+
+        if (revealLyrics && !finale.dataset.feature && lyricTracks.some(({ element }) => element.textContent)) {
+          finale.dataset.feature = 'song-title';
+          if (document.activeElement === finaleTitle) finalSongTitle.focus({ preventScroll: true });
+          if (!reduceMotion.matches && !document.hidden) launchFirework(true);
+          setTimeout(() => {
+            finale.dataset.feature = 'lyrics';
+            updateTranslation();
+            if (document.activeElement === finalSongTitle) finalLyrics.focus({ preventScroll: true });
+          }, 2500);
+        }
+        if (finale.dataset.feature === 'lyrics') updateTranslation();
+      }
+
+      function prepareCatalogLyrics() {
+        if (lyricTracks.every(({ lines }) => lines.length)) return;
+        loadCatalogLyrics().then((catalog) => {
+          for (const track of lyricTracks) {
+            const lines = catalog[track.language];
+            if (track.lines.length || !lines?.length) continue;
+            track.lines = lines;
+            if (track.language === 'ko' && !lines.some(({ text }) => /[가-힣]/.test(text))) {
+              track.element.lang = 'ko-Latn';
+            }
+          }
+          updateLyrics();
+        }).catch(() => {});
+      }
+
+      function setMusicPlaying(playing) {
+        music.dataset.playing = String(playing);
+        gift.dataset.music = playing ? 'playing' : 'paused';
+        music.setAttribute('aria-label', playing ? 'Pausar Best of Me' : 'Reproducir Best of Me');
+        musicAction.textContent = playing ? 'Pausar' : 'Reproducir';
+      }
+
+      function showSoundMenu(open) {
+        soundMenu.hidden = !open;
+        soundTrigger.setAttribute('aria-expanded', String(open));
+      }
+
+      function updateVolume() {
+        const level = Number(volume.value) / 100;
+        if (gain) {
+          gain.gain.setTargetAtTime(level, audioContext.currentTime, .025);
+        } else {
+          audio.volume = level;
+        }
+      }
+
+      function unlockAudio() {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) return;
+
+        try {
+          audioContext ??= new Audio();
+          audioContext.resume().then(() => {
+            if (gain || audioContext.state !== 'running') return;
+            gain = audioContext.createGain();
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 1024;
+            analyser.smoothingTimeConstant = .30;
+            samples = new Uint8Array(analyser.frequencyBinCount);
+            gain.gain.value = Number(volume.value) / 100;
+            gain.connect(audioContext.destination);
+            analyser.connect(gain);
+            audioContext.createMediaElementSource(audio).connect(analyser);
+            audio.volume = 1;
+            startBeat();
+          }).catch(() => {});
+        } catch {
+          // The native audio element can still play on its own.
+        }
+      }
+
+      function playMusic() {
+        unlockAudio();
+        if (audio.error) audio.load();
+        if (audio.paused || audio.readyState < 3) soundStatus.textContent = 'Cargando música…';
+        audio.play().catch((error) => {
+          if (error.name === 'AbortError') return;
+          setMusicPlaying(false);
+          soundStatus.textContent = 'Abre ♫ y toca Reproducir.';
+        });
+      }
+
+      function startBeat() {
+        if (!analyser || soundControls.hidden || document.hidden || audio.paused || reduceMotion.matches || beatFrame) return;
+        beatFrame = requestAnimationFrame(followBeat);
+      }
+
+      function stopBeat() {
+        cancelAnimationFrame(beatFrame);
+        beatFrame = undefined;
+        beatFloor = 0;
+      }
+
+      function followBeat(time) {
+        analyser.getByteFrequencyData(samples);
+        const bass = (samples[1] + samples[2] + samples[3] + samples[4]) / 4;
+        beatFloor = beatFloor * .88 + bass * .12;
+        if (bass > 55 && bass > beatFloor * 1.10 && time - lastBeat > 240) {
+          lastBeat = time;
+          soundNote.animate([
+            { transform: 'translateY(0) rotate(0) scale(1)' },
+            { transform: 'translateY(-3px) rotate(-15deg) scale(1.23)' },
+            { transform: 'translateY(0) rotate(0) scale(1)' },
+          ], { duration: 230, easing: 'ease-out' });
+          const dancer = finale.dataset.feature === 'lyrics' ? lyricMascot : !story.hidden ? mascot : null;
+          if (dancer) {
+            dancer.animate([
+              { transform: 'translateY(0) scale(1.03, .97)' },
+              { transform: 'translateY(-8px) scale(.98, 1.04)' },
+              { transform: 'translateY(0) scale(1)' },
+            ], { duration: 260, easing: 'ease-out' });
+          }
+        }
+        beatFrame = requestAnimationFrame(followBeat);
+      }
+
+      function showChapter() {
+        const { title, line, accent } = chapters[chapter];
+        clearInterval(typingTimer);
+        storyTitle.textContent = title;
+        if (accent) {
+          const emphasis = document.createElement('em');
+          emphasis.className = 'dialogue-love';
+          emphasis.textContent = accent;
+          storyTitle.append(' ', emphasis);
+        }
+        accessibleMessage.textContent = line;
+        dots.forEach((dot, index) => dot.classList.toggle('filled', index <= chapter));
+        next.textContent = chapter === chapters.length - 1 ? 'Ver mi sorpresa' : 'Siguiente';
+        storyTitle.focus({ preventScroll: true });
+
+        if (reduceMotion.matches) {
+          typedMessage.textContent = line;
+          return;
+        }
+
+        typedMessage.textContent = '';
+        dialogue.animate([
+          { opacity: .68, transform: 'translateY(9px) scale(.985)' },
+          { opacity: 1, transform: 'translateY(-2px) scale(1)' },
+          { opacity: 1, transform: 'translateY(0) scale(1)' },
+        ], { duration: 410, easing: 'ease-out' });
+        const letters = Array.from(line);
+        let length = 0;
+        typingTimer = setInterval(() => {
+          length += 2;
+          typedMessage.textContent = letters.slice(0, length).join('');
+          if (length >= letters.length) clearInterval(typingTimer);
+        }, 29);
+
+        mascot.querySelector('.mascot-frames').animate([
+          { transform: 'translateY(0) rotate(-4deg)' },
+          { transform: 'translateY(-13px) rotate(4deg)' },
+          { transform: 'translateY(0) rotate(0)' },
+        ], { duration: 500, easing: 'ease-out' });
+      }
+
+      const celebrationColors = ['#bd8aff', '#fa91d6', '#ffe1a5', '#e9d1ff', '#fff8fb'];
+
+      function addParticles(layer, { colors, count, minRadius, spread, lead = 0, heart = false }) {
+        for (let index = 0; index < count; index++) {
+          const piece = document.createElement('i');
+          const angle = 2 * Math.PI * index / count;
+          const distance = minRadius + Math.random() * spread;
+          const x = heart ? 88 * Math.sin(angle) ** 3 : Math.cos(angle) * distance;
+          const y = heart
+            ? -5.5 * (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle))
+            : Math.sin(angle) * distance;
+          piece.style.setProperty('--x', x + 'px');
+          piece.style.setProperty('--y', y + 'px');
+          piece.style.setProperty('--spin', (Math.random() * 560 - 280) + 'deg');
+          piece.style.setProperty('--delay', lead + (index % 9) * 23 + 'ms');
+          piece.style.backgroundColor = colors[index % colors.length];
+          layer.append(piece);
+        }
+      }
+
+      function celebrate(confetti) {
+        if (reduceMotion.matches) return;
+        addParticles(confetti, { colors: celebrationColors, count: 42, minRadius: 90, spread: 200 });
+        setTimeout(() => confetti.replaceChildren(), 1700);
+      }
+
+      function launchFirework(heart = false) {
+        const locations = finale.hidden
+          ? [[21, 26], [78, 36], [31, 42], [72, 20], [18, 37], [81, 28]]
+          : [[21, 22], [84, 34], [23, 69], [72, 19], [82, 72], [13, 40]];
+        const [x, y] = heart ? [50, 26] : locations[fireworkIndex % locations.length];
+        const tint = heart ? '#d591ff' : celebrationColors[fireworkIndex % celebrationColors.length];
+        if (!heart) fireworkIndex += 1;
+        const burst = document.createElement('div');
+        burst.className = heart ? 'firework heart-firework' : 'firework';
+        burst.style.left = x + '%';
+        burst.style.top = y + '%';
+        burst.style.color = tint;
+        addParticles(burst, { colors: [tint, '#fff3f9', '#eaa5ff'], count: heart ? 44 : 24, minRadius: 36, spread: 76, lead: 340, heart });
+        fireworks.append(burst);
+        setTimeout(() => burst.remove(), 2000);
+      }
+
+      function startFireworks() {
+        if ((story.hidden && finale.hidden) || document.hidden || reduceMotion.matches || fireworksTimer) return;
+        launchFirework();
+        fireworksTimer = setInterval(() => {
+          const showHeart = finale.dataset.feature === 'lyrics' && ++lyricFireworkCount % 4 === 0;
+          launchFirework(showHeart);
+        }, 2200);
+      }
+
+      function stopFireworks() {
+        clearInterval(fireworksTimer);
+        fireworksTimer = undefined;
+        fireworks.replaceChildren();
+      }
+
+      gate.addEventListener('click', () => {
+        playMusic();
+        gate.hidden = true;
+        cover.inert = false;
+        gift.dataset.stage = 'cover';
+        soundControls.hidden = false;
+        document.querySelector('#cover-title').focus({ preventScroll: true });
+      });
+
+      start.addEventListener('click', () => {
+        if (!userPaused) playMusic();
+        cover.hidden = true;
+        story.hidden = false;
+        gift.dataset.stage = 'story';
+        prepareCatalogLyrics();
+        startBeat();
+        startFireworks();
+        celebrate(gift.querySelector('.intro-burst'));
+        showChapter();
+      });
+
+      next.addEventListener('click', () => {
+        if (typedMessage.textContent !== chapters[chapter].line) {
+          clearInterval(typingTimer);
+          typedMessage.textContent = chapters[chapter].line;
+          return;
+        }
+        chapter += 1;
+        if (chapter < chapters.length) {
+          showChapter();
+          return;
+        }
+        story.hidden = true;
+        finale.hidden = false;
+        gift.dataset.stage = 'finale';
+        updateLyrics();
+        finaleTitle.focus({ preventScroll: true });
+        celebrate(finale.querySelector('.confetti'));
+        startFireworks();
+        setTimeout(() => {
+          revealLyrics = true;
+          updateLyrics();
+        }, 4400);
+      });
+
+      updateVolume();
+      audio.addEventListener('timeupdate', updateLyrics);
+      volume.addEventListener('input', updateVolume);
+      function syncMotion() {
+        if (document.hidden || reduceMotion.matches) {
+          stopBeat();
+          stopFireworks();
+        } else {
+          startBeat();
+          startFireworks();
+        }
+      }
+      reduceMotion.addEventListener('change', syncMotion);
+      document.addEventListener('visibilitychange', syncMotion);
+      audio.addEventListener('playing', () => {
+        setMusicPlaying(true);
+        soundStatus.textContent = '';
+        startBeat();
+      });
+      audio.addEventListener('waiting', () => {
+        if (!audio.paused) soundStatus.textContent = 'Cargando música…';
+      });
+      audio.addEventListener('pause', () => {
+        setMusicPlaying(false);
+        soundStatus.textContent = '';
+        stopBeat();
+      });
+      audio.addEventListener('error', () => {
+        setMusicPlaying(false);
+        soundStatus.textContent = 'El audio no cargó. Abre ♫ para reintentar.';
+        stopBeat();
+      });
+      music.addEventListener('click', () => {
+        userPaused = !audio.paused;
+        if (userPaused) audio.pause();
+        else playMusic();
+      });
+      soundTrigger.addEventListener('click', () => showSoundMenu(soundMenu.hidden));
+      document.addEventListener('click', (event) => {
+        if (!soundMenu.hidden && !soundControls.contains(event.target)) showSoundMenu(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || soundMenu.hidden) return;
+        showSoundMenu(false);
+        soundTrigger.focus();
+      });
+    </script>
+  </body>
+</html>
