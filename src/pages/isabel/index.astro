@@ -2,7 +2,7 @@
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/jetbrains-mono/700.css';
-import { IconHandFinger, IconSparkles } from '@tabler/icons-astro';
+import { IconDeviceMobile, IconHandFinger, IconSparkles, IconX } from '@tabler/icons-astro';
 import '../../styles/surprise-bts-isabel.css';
 import { parseLyrics } from '../../scripts/surprise-lyrics';
 
@@ -15,6 +15,7 @@ const lyrics = {
   es: parseLyrics(lyricFiles['/src/lyrics/surprise-bts-isabel-es.lrc']),
   ko: parseLyrics(lyricFiles['/src/lyrics/surprise-bts-isabel-ko.lrc']),
 };
+const wallpaper = '/isabel/fondo-best-of-me.jpg';
 
 const dedication = 'Isabel, esto es para ti';
 const titleLead = 'Para mi ';
@@ -123,36 +124,60 @@ const chapters = [
 
       <section class="finale scene" aria-label="Tu regalo" hidden>
         <div class="finale-content">
-          <div class="final-message">
-            <div class="final-heart" aria-hidden="true"><span class="pixel-heart"></span></div>
-            <h2 id="finale-title" tabindex="-1">Ya puedes abrir<br />tu regalo<span>.</span></h2>
-            <p>Puedes dejar el celular a un lado.<br />Disfruta tu sorpresa, amor.</p>
-            <p class="signoff">Borahae <span aria-hidden="true">♥</span></p>
+          <div class="final-couple-wrap">
+            <button type="button" class="final-couple" id="final-couple" aria-label="José e Isabel en pixel art. Toca para ver un beso">
+              <img src="/isabel/pareja.webp" alt="" />
+              <img class="couple-blink" src="/isabel/pareja-parpadeo.webp" alt="" />
+              <img class="couple-kiss" src="/isabel/pareja-beso.webp" alt="" />
+              <span class="couple-heart pixel-heart" aria-hidden="true"></span>
+            </button>
+            <span class="couple-message" id="couple-message" role="status" hidden>Te quiero, mi ARMY favorita 💜</span>
           </div>
-          <h2 id="final-song-title" class="song-title" tabindex="-1">
-            <span class="sr-only">Best of Me de BTS</span>
-            <em aria-hidden="true">{coverLetters('BEST OF ME').map(({ letter, index }) => <span style={`--letter: ${index}`}>{letter}</span>)}</em>
-            <span class="song-artist" aria-hidden="true">BTS</span>
-          </h2>
-          <div class="final-lyrics" id="final-lyrics" role="group" aria-label="Best of Me de BTS" tabindex="-1">
-            <div class="lyric-mascot-wrap">
-              <button type="button" class="mascot lyric-mascot" id="lyric-mascot" aria-label="Tocar a Shooky">
-                <span class="mascot-frames" aria-hidden="true">
-                  <img src="/isabel/shooky.webp" alt="" />
-                  <img class="mascot-blink" src="/isabel/shooky-blink.webp" alt="" />
-                </span>
-              </button>
-              <span class="shooky-message" id="shooky-message" role="status" hidden>Te quiero, mi ARMY favorita 💜</span>
+          <div class="finale-copy">
+            <div class="final-message">
+              <h2 id="finale-title" tabindex="-1">Ya puedes abrir<br />tu regalo<span>.</span></h2>
+              <p>Puedes dejar el celular a un lado.<br />Disfruta tu sorpresa, amor.</p>
+              <p class="signoff">Borahae <span aria-hidden="true">♥</span></p>
             </div>
-            <p class="final-track"><span aria-hidden="true">♫</span> Best of Me <span aria-hidden="true">·</span> BTS</p>
-            <div class="lyric-lines">
-              <p class="lyric-line" id="lyrics-ko" lang="ko" hidden></p>
-              <p class="lyric-line" id="lyrics-es" lang="es" hidden></p>
+            <h2 id="final-song-title" class="song-title" tabindex="-1">
+              <span class="sr-only">Best of Me de BTS</span>
+              <em aria-hidden="true">{coverLetters('BEST OF ME').map(({ letter, index }) => <span style={`--letter: ${index}`}>{letter}</span>)}</em>
+              <span class="song-artist" aria-hidden="true">BTS</span>
+            </h2>
+            <div class="final-lyrics" id="final-lyrics" role="group" aria-label="Best of Me de BTS" tabindex="-1">
+              <p class="final-track"><span aria-hidden="true">♫</span> Best of Me <span aria-hidden="true">·</span> BTS</p>
+              <div class="lyric-lines">
+                <p class="lyric-line" id="lyrics-ko" lang="ko" hidden></p>
+                <p class="lyric-line" id="lyrics-es" lang="es" hidden></p>
+              </div>
             </div>
+          </div>
+          <div class="finale-extras">
+            <div class="shooky-visit" aria-hidden="true">
+              <img src="/isabel/shooky.webp" alt="" width="52" height="52" />
+            </div>
+            <button type="button" class="wallpaper-trigger" id="wallpaper-trigger" aria-label="Fondo de pantalla" aria-haspopup="dialog" aria-controls="wallpaper-dialog">
+              <IconDeviceMobile size={22} stroke={1.65} aria-hidden="true" />
+            </button>
           </div>
         </div>
         <div class="confetti" aria-hidden="true"></div>
       </section>
+
+      <dialog class="wallpaper-dialog" id="wallpaper-dialog" aria-labelledby="wallpaper-title">
+        <div class="wallpaper-panel">
+          <div class="wallpaper-heading">
+            <h2 id="wallpaper-title">Fondo de pantalla</h2>
+            <form method="dialog">
+              <button type="submit" class="wallpaper-close" aria-label="Cerrar">
+                <IconX size={20} stroke={1.75} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+          <img src={wallpaper} alt="Best of Me, BTS. Shooky aparece sobre José e Isabel en pixel art." width="1320" height="2868" loading="lazy" decoding="async" />
+          <a class="wallpaper-download" href={wallpaper} download="Best-of-Me-para-Isabel.jpg">Descargar fondo de pantalla</a>
+        </div>
+      </dialog>
 
       <div class="intro-burst" aria-hidden="true"></div>
       <div class="fireworks" aria-hidden="true"></div>
@@ -201,8 +226,10 @@ const chapters = [
       const accessibleMessage = document.querySelector('#accessible-message');
       const typedMessage = document.querySelector('#typed-message');
       const mascot = document.querySelector('#mascot');
-      const lyricMascot = document.querySelector('#lyric-mascot');
-      const shookyMessage = document.querySelector<HTMLElement>('#shooky-message');
+      const finalCouple = document.querySelector<HTMLButtonElement>('#final-couple')!;
+      const coupleMessage = document.querySelector<HTMLElement>('#couple-message')!;
+      const wallpaperTrigger = document.querySelector<HTMLButtonElement>('#wallpaper-trigger')!;
+      const wallpaperDialog = document.querySelector<HTMLDialogElement>('#wallpaper-dialog')!;
       const dialogue = document.querySelector('.dialogue');
       const fireworks = document.querySelector('.fireworks');
       const dots = [...document.querySelectorAll('.progress i')];
@@ -238,7 +265,8 @@ const chapters = [
       let fireworkIndex = 0;
       let lyricFireworkCount = 0;
       let revealLyrics = false;
-      let shookyMessageTimer;
+      let coupleMessageTimer;
+      let coupleKissTimer;
       let wakeLock: WakeLockSentinel | undefined;
       let requestingWakeLock = false;
       let scratchGesture: { pointerId: number; lastSection?: number } | undefined;
@@ -353,7 +381,7 @@ const chapters = [
           ], { duration: 430, easing: 'ease-out' });
         }
 
-        if (revealLyrics && !finale.dataset.feature && lyricTracks.some(({ element }) => element.textContent)) {
+        if (revealLyrics && !finale.dataset.feature) {
           finale.dataset.feature = 'song-title';
           if (document.activeElement === finaleTitle) finalSongTitle.focus({ preventScroll: true });
           if (!reduceMotion.matches && !document.hidden) launchFirework(true);
@@ -431,6 +459,7 @@ const chapters = [
       }
 
       function playMusic() {
+        if (document.hidden) return;
         unlockAudio();
         if (audio.error) audio.load();
         if (audio.paused || audio.readyState < 3) soundStatus.textContent = 'Cargando música…';
@@ -464,9 +493,8 @@ const chapters = [
             { transform: 'translateY(-3px) rotate(-15deg) scale(1.23)' },
             { transform: 'translateY(0) rotate(0) scale(1)' },
           ], { duration: 230, easing: 'ease-out' });
-          const dancer = finale.dataset.feature === 'lyrics' ? lyricMascot : !story.hidden ? mascot : null;
-          if (dancer) {
-            dancer.animate([
+          if (!story.hidden) {
+            mascot.animate([
               { transform: 'translateY(0) scale(1.03, .97)' },
               { transform: 'translateY(-8px) scale(.98, 1.04)' },
               { transform: 'translateY(0) scale(1)' },
@@ -708,22 +736,24 @@ const chapters = [
       });
 
       updateVolume();
+      wallpaperTrigger.addEventListener('click', () => wallpaperDialog.showModal());
+      wallpaperDialog.addEventListener('click', (event) => {
+        if (event.target === wallpaperDialog) wallpaperDialog.close();
+      });
       gift.addEventListener('click', (event) => {
         if (event instanceof PointerEvent && event.pointerType === 'touch' &&
             event.target instanceof Element && event.target.closest('button')) {
           navigator.vibrate?.(15);
         }
       });
-      lyricMascot.addEventListener('click', () => {
-        shookyMessage.hidden = false;
-        clearTimeout(shookyMessageTimer);
-        shookyMessageTimer = setTimeout(() => { shookyMessage.hidden = true; }, 3400);
+      finalCouple.addEventListener('click', () => {
+        coupleMessage.hidden = false;
+        finalCouple.dataset.kiss = 'true';
+        clearTimeout(coupleMessageTimer);
+        clearTimeout(coupleKissTimer);
+        coupleMessageTimer = setTimeout(() => { coupleMessage.hidden = true; }, 3400);
+        coupleKissTimer = setTimeout(() => { delete finalCouple.dataset.kiss; }, 1050);
         if (reduceMotion.matches) return;
-        lyricMascot.querySelector('.mascot-frames').animate([
-          { transform: 'translateY(0) scale(1)' },
-          { transform: 'translateY(-17px) rotate(-10deg) scale(1.12)' },
-          { transform: 'translateY(0) scale(1)' },
-        ], { duration: 450, easing: 'ease-out' });
         launchFirework(true);
       });
       audio.addEventListener('timeupdate', updateLyrics);
@@ -739,9 +769,15 @@ const chapters = [
       }
       reduceMotion.addEventListener('change', syncMotion);
       document.addEventListener('visibilitychange', syncMotion);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) audio.pause();
+      });
       document.addEventListener('visibilitychange', keepScreenAwake);
       window.addEventListener('pageshow', keepScreenAwake);
-      window.addEventListener('pagehide', () => { wakeLock?.release().catch(() => {}); });
+      window.addEventListener('pagehide', () => {
+        audio.pause();
+        wakeLock?.release().catch(() => {});
+      });
       audio.addEventListener('playing', () => {
         setMusicPlaying(true);
         soundStatus.textContent = '';
